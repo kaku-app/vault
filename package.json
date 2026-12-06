@@ -1,0 +1,28 @@
+{
+  "name": "daybook-vault",
+  "private": true,
+  "scripts": {
+    "daybook:setup": "bash scripts/setup-daybook.sh",
+    "build": "npm run daybook:setup && npm run daybook:setup-og && ./.daybook/bin/daybook build && npm run test:worker && npm run test:runtime",
+    "db:migrate": "wrangler d1 migrations apply DB --remote",
+    "deploy": "npm run db:migrate && wrangler deploy",
+    "dev": "wrangler dev",
+    "daybook:setup-og": "bash scripts/setup-og.sh",
+    "test:worker": "node --test worker/*.test.mjs",
+    "test:runtime": "node scripts/test-runtime.mjs"
+  },
+  "cloudflare": {
+    "bindings": {
+      "DB": {
+        "description": "D1 database used for Daybook page-view statistics."
+      }
+    }
+  },
+  "devDependencies": {
+    "miniflare": "5.20261006.0-alpha",
+    "wrangler": "^4.148.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

@@ -1,0 +1,19 @@
+site:
+  url: "https://kaku.25asab015.workers.dev"
+  startedAt: "2026-12-05"
+
+profile:
+  author:
+    name: "Roberto Flores"
+    logoText: "革 | kaku"
+
+stats:
+  enabled: true
+
+comment:
+  enabled: false
+
+privacy:
+  text:
+    zh_CN: 阅读偏好保存在浏览器中。本站统计页面浏览量。
+    en_US: Reading preferences are stored in your browser. This site counts page views.
