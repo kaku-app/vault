@@ -109,7 +109,7 @@ No necesitas correr `kaku-herdr-apply` a mano en el uso diario, pero siempre est
 
 | Flag | Cuándo usarlo |
 |---|---|
-| `--check` | Solo verifica los 6 mods, `keys.json` y errores sin modificar nada. |
+| `--check` | Solo verifica los 7 mods (`kaku-leader` incluido), `keys.json` y errores sin modificar nada. |
 | `--skip-plannotator` | Sincroniza completamente offline sin consultar GitHub ni Plannotator. |
 | `--force-plannotator` | Reinstala Plannotator aunque ya reporte la última versión. |
 | `--no-switch-layout` | Aplica mods y atajos sin cambiar el layout activo en la ventana. |
@@ -126,7 +126,7 @@ No necesitas correr `kaku-herdr-apply` a mano en el uso diario, pero siempre est
 > ```
 >
 > Señales esperadas:
-> - `kaku-herdr 0.3.1-1` (o superior) instalado por `pacman`.
+> - `kaku-herdr 0.3.3-1` (o superior) instalado por `pacman`.
 > - `Verificación ok` con los **7 mods** en verde (`kaku-leader`, `mentions`, `chats`, `pilot`, `t3-tabs`, `t3-inbox`, `t3-chrome`).
 > - Layout activo: `herdr-inbox`.
 > - `keys.json` enlazado a `~/.local/share/kaku-herdr/keys.json` y `hc` enlazado a `/usr/share/kaku-herdr/src/herdr-chats/bin/hc`.
@@ -135,7 +135,7 @@ No necesitas correr `kaku-herdr-apply` a mano en el uso diario, pero siempre est
 
 ## 3. Actualizaciones, respaldos y recuperación
 
-- **Actualizar en el día a día:** basta con `sudo pacman -Syu`. Cuando `kaku-herdr` sube de versión, `kaku-herdr-sync.path` detecta el cambio en `/usr/share/kaku-herdr/version` y ejecuta `kaku-herdr-apply --quiet` automáticamente.
+- **Actualizar en el día a día:** basta con `sudo pacman -Syu`. Al terminar la transacción, el hook ALPM `95-kaku-herdr-activate.hook` (`PostTransaction`) lanza `kaku-herdr-sync.service` en tu sesión activa (y `--if-needed` cubre también actualizaciones fuera de sesión), aplicando los cambios sin condición de carrera.
 - **Idempotencia y respaldos:** antes de modificar `keys.json`, un layout o un shim, `kaku-herdr-apply` guarda una copia en `~/.local/share/kaku-herdr/backups/<fecha>/` (conserva los últimos 10). Repetir `kaku-herdr-apply` sin cambios no crea respaldos nuevos.
 - **Estado de la última sincronización:** consulta `~/.local/share/kaku-herdr/state.json` para ver la versión aplicada, los SHAs exactos de los 4 mods y si hubo algún fallo.
 - **Botón de pánico de Herdr App:** si un cambio manual en un layout o en `keys.json` deja la interfaz inutilizable, pulsa `Ctrl+Alt+Shift+Escape`. Herdr App aparta el layout y `keys.json` (`*.reset-<hora>`) y vuelve al layout `main` por defecto; luego `kaku-herdr-apply` restaura todo limpio.
