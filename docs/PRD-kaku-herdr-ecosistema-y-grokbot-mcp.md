@@ -15,6 +15,46 @@
 
 ---
 
+## 0. Visión de producto: Grok Bot como Orquestador (cero copy-paste manual)
+
+### Problema actual
+Hoy **Grok Bot** (`x.ai/bot`) ayuda a planear, investigar y redactar prompts, pero el usuario debe **copiar y pegar manualmente** cada prompt desde Grok Bot hacia los terminales de sus agentes de código (`agy`, `pi`, `opencode`, `claude`, `codex`, `cursor`) en **Herdr App**, y luego copiar resultados de vuelta a Grok Bot.
+
+### Estado objetivo ("Grok Bot Orchestrator")
+**Grok Bot actúa como el director/orquestador en la nube** y **Herdr App + `hc`** actúan como el taller de ejecución distribuido en todas las PCs de la red:
+
+```text
+  Usuario (en celular o escritorio) habla con Grok Bot ("implementa X, revisa Y")
+        │
+        ▼
+  Grok Bot (x.ai/bot — Orquestador en la nube)
+        │  1. Consulta agentes disponibles en la red (MCP: herdr_list_agents)
+        │  2. Despacha tareas con task_id único (MCP: herdr_send_task / Qovery bridge)
+        │  3. Espera turno o recibe callback al terminar (hc wait + Routine Webhook)
+        │  4. Si un agente queda `blocked` o pide revisión, avisa al usuario
+        ▼
+  kaku-herdr-mcp (PC Hub Arch) + malla `hc machine` (todas las PCs en LAN/Tailscale)
+        │
+        ├──► Agente A (`desktop/t11`, p. ej. agy): implementa cambio
+        ├──► Agente B (`desktop/t14`, p. ej. pi): corre pruebas / revisión
+        └──► Agente C (`laptop/t4`, p. ej. opencode): valida en otra máquina
+        │
+        ▼
+  Herdr App (Inbox + Agent Chat + Plannotator):
+  • Cada orden y respuesta queda trazada en vivo en el hilo `Grok Bot` de Herdr Chats.
+  • El usuario nunca pierde el control: puede intervenir en cualquier pane, revisar diffs
+    en Plannotator o pausar el orquestador con un solo comando.
+```
+
+### Principios de diseño del orquestador
+1. **Cero copy-paste, control humano total:** Grok Bot delega y recoge resultados automáticamente, pero toda ejecución ocurre en terminales interactivos reales de `hc` (nunca cajas negras) visibles en **Herdr Inbox** y **Herdr Chats**.
+2. **Idempotencia estricta (`task_id` + ledger):** cada orden lleva un `task_id` único registrado en ledger local (patrón `runesleo`) para que un reintento o timeout jamás dispare dos veces la misma tarea.
+3. **No interrumpir al humano:** `--if idle` por defecto en envíos automáticos; si el usuario está escribiendo o el agente está ocupado, el MCP informa `busy` en lugar de pisar el borrador.
+4. **Escalación limpia ante bloqueos:** si `hc get` reporta `status: "blocked"` (p. ej. un agente pide confirmación de permiso o aprobación de plan en Plannotator), el puente devuelve ese estado a Grok Bot para que notifique al usuario sin intentar saltarse confirmaciones.
+5. **Solo lectura / agentes por defecto:** prohibido despachar a shells interactivos crudos (`bash`/`zsh`/`fish`) salvo opt-in explícito, y secretos siempre fuera de prompts y fuera de JSONL.
+
+---
+
 ## 1. Contexto y hallazgos de investigación
 
 ### 1.1. Búsqueda de `grokbot-bridge` y `grokbot-send` en upstream (`iurysza`)
