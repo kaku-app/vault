@@ -1,20 +1,20 @@
 ---
 date: 2026-12-12
-summary: Por qué los atajos macOS de Herdr App chocan con Niri en Wayland, la regla Ctrl+Alt+<tecla> de kaku-herdr y la chuleta completa de keybindings armonizados sin colisiones.
+summary: "Por qué Alt+Space (mod Which-Key kaku-leader) es la única fuente de la verdad de atajos en Herdr App bajo Niri: 0 colisiones con Mod/Super, 0 choques con Vim/terminal y 0 acordes de 4 teclas."
 tags: [kaku-herdr, keybindings, niri, wayland, herdr, referencia]
 draft: false
 toc: true
 lang: en_US
 ---
 
-Esta referencia explica cómo conviven sin pisarse los atajos de **Niri**, los atajos de tu **terminal** y todos los atajos de **Herdr App** (`herdr-inbox`, `herdr-pilot`, `herdr-mentions`, `herdr-chats`) gestionados por [**kaku-herdr**](https://github.com/kaku-app/kaku-herdr).
+Esta referencia explica cómo conviven sin fricción los atajos de **Niri**, los atajos de tu **terminal** y todas las acciones de **Herdr App** (`herdr-inbox`, `herdr-pilot`, `herdr-mentions`, `herdr-chats`) gestionados por [**kaku-herdr**](https://github.com/kaku-app/kaku-herdr).
 
 Al terminar de leerla sabrás:
 
-1. Por qué los atajos `cmd-*` originales de macOS quedan bloqueados en Niri.
-2. La regla mnemotécnica única (`Ctrl+Alt+<tecla>` + `Ctrl+Shift+B`) para recordar cualquier acción de Herdr App sin mirar una tabla.
-3. Qué atajos exactos usar para navegación, triaje de Inbox, paneles laterales, Pilot y recuperación.
-4. Dónde editar o añadir atajos personales para que sobrevivan a todas las actualizaciones.
+1. Por qué **`Alt+Space`** gana por goleada frente a `cmd-*` (choca con Niri) y `Ctrl+B` (choca con Neovim, Readline, tmux y Zed).
+2. Cómo funciona el mini-mod *Which-Key* **`kaku-leader`**: pulsas **`Alt+Space`** y con **1 sola tecla** ejecutas cualquier acción (**0 acordes de 4 teclas**).
+3. Qué atajos directos rápidos de 2–3 teclas se conservan para navegación repetitiva.
+4. Cómo comprobar que `kaku-leader` y `keys.json` están activos sin errores.
 
 > **Serie completa de `kaku-herdr` en este cuaderno:**
 > - [[Arquitectura e instalación de kaku-herdr en Arch Linux]]
@@ -24,123 +24,115 @@ Al terminar de leerla sabrás:
 
 ---
 
-## 1. El problema en Linux / Niri y la regla de armonización
+## 1. Por qué `Alt+Space` (`kaku-leader`) y no `Mod` ni `Ctrl+B`
 
-En Wayland/GPUI (`herdr-app`), el modificador `cmd-` de macOS corresponde a la tecla **`Super` (`Mod`)**. Pero en un compositor tiling como **Niri**, el compositor captura `Mod+<tecla>` **antes** de que la pulsación llegue a ninguna ventana.
+En Wayland/GPUI (`herdr-app`), el modificador `cmd-` de macOS se mapea a **`Super` (`Mod`)**, tecla que **Niri** intercepta antes de que llegue a ninguna ventana (`Mod+B`, `Mod+K`, `Mod+P`, `Mod+T`, `Mod+W`, `Mod+1..9`, `Mod+Shift+H/K/L`, `Mod+Alt+B`, etc.).
 
-Por eso, sin armonización, atajos esenciales de `herdr-inbox` y `herdr-pilot` chocaban de frente contra tu escritorio:
+Por otro lado:
+- **`Ctrl+B`** está libre en Niri, pero choca dentro de los programas que corres en la terminal: en **Neovim/Vim** es *Page Up*, en **Bash/Fish/Readline** retrocede el cursor, en **tmux** es el prefijo y en **Zed** abre el dock derecho.
+- **`Alt+Space`** tiene **0 colisiones** en Niri (todos los lanzadores de Niri/Clavis usan `Mod+Space`), **0 colisiones** en terminales/editores y permite erradicar todos los acordes incómodos de 4 teclas (`Ctrl+Alt+Shift+*`).
 
-| Atajo original (macOS) | Qué hacía en Herdr App | Qué interceptaba Niri en Linux |
-|---|---|---|
-| `cmd-b` | Mostrar/ocultar sidebar | `Mod+B` → abrir navegador Zen |
-| `cmd-k` | Filtrar Inbox | `Mod+K` → foco ventana arriba |
-| `cmd-shift-k` | Abrir Herdr Pilot | `Mod+Shift+K` → foco monitor arriba |
-| `cmd-p` | Picker de workspaces/tabs | `Mod+P` → Clavis Clipboard |
-| `cmd-t` | Nuevo tab / menú de superficie | `Mod+T` → abrir Kitty |
-| `cmd-w` | Cerrar tab / overlay | `Mod+W` → Wallpaper aleatorio |
-| `cmd-alt-b` | Toggle panel derecho | `Mod+Alt+B` → Toggle transparencia |
-| `cmd-shift-h` / `cmd-shift-l` | Home / enfocar sidebar | `Mod+Shift+H/L` → foco monitor izq./der. |
-| `cmd-1..9`, `cmd-[` / `cmd-]` | Tabs 1..9 y navegar cards | `Mod+1..9` workspaces, `Mod+[`/`]` columnas |
+Al pulsar **`Alt+Space`**, `kaku-herdr` abre el overlay nativo **`kaku-leader`** al pie de Herdr App (una barra *Which-Key* ligera que muestra las teclas disponibles): pulsas **1 sola tecla** (o haces click en la etiqueta), se ejecuta el comando y la barra desaparece al instante (`Esc` o `Alt+Space` cancelan).
 
-### La regla de tres capas (cero colisiones)
+### Regla de tres capas (cero colisiones)
 
-En nuestra configuración armonizada ([`config/keys.personal.json`](https://github.com/kaku-app/kaku-herdr/blob/main/config/keys.personal.json)):
-
-1. **`Mod` / `Super`** (y `Ctrl+Alt+Delete`): **100% reservados para Niri y Clavis.**
-2. **`Ctrl+<letra>`**: **100% reservados para tus programas en terminal** (`Ctrl+C`, `Ctrl+D`, `Ctrl+R`, `Ctrl+W`, `Ctrl+A/E/U/K`, `Ctrl+Z`, `Ctrl+[`).
-3. **`Ctrl+Alt+<tecla>`** (y `Ctrl+Shift+B` para el sidebar): **todas las acciones de Herdr Inbox, Pilot, Mentions y Chats**, con la inicial en inglés de cada función (`K` Pilot, `F` Filter, `P` Picker, `E` Explorer/Files, `G` Git review, `D` Details, `S` Settle, `Z` Undo, `R` Cleanup/Reset, `B` Panel derecho).
+1. **`Mod` / `Super`** (y `Ctrl+Alt+Delete`): **100% para Niri y Clavis.**
+2. **`Ctrl+<letra>`**: **100% para tus programas en terminal** (`Ctrl+B`, `Ctrl+C`, `Ctrl+D`, `Ctrl+R`, `Ctrl+W`, `Ctrl+Z`, etc.).
+3. **`Alt+Space` → 1 tecla**: **única fuente de la verdad** para todas las acciones de Herdr Inbox, Pilot, Mentions y Chats.
 
 ---
 
-## 2. Chuleta completa (`layout:herdr-inbox`)
+## 2. Chuleta `Alt+Space` → 1 tecla (`kaku-leader`)
 
-### Navegación, espacios y tabs
+### Navegación y paletas
 
-| Acción | Atajo Linux / Niri | Notas |
-|---|---|---|
-| Volver a **Home** | `Ctrl+Alt+Shift+H` | Reemplaza `cmd-shift-h` |
-| **Picker** de workspaces y tabs | `Ctrl+Alt+P` | Reemplaza `cmd-p` (deja libre `Ctrl+Shift+P` para Command Palette) |
-| **Nuevo tab** (o abrir *New* en Home) | `Ctrl+Alt+C` | Equivalente Linux de `cmd-t` |
-| **Nuevo espacio** | `Ctrl+Shift+N` | Atajo global de Herdr App |
-| Ir a **Tab 1..9** | `Ctrl+Alt+1` … `Ctrl+Alt+9` | Reemplaza `cmd-1..9` |
-| Ir a **Space 1..9** | `Ctrl+1` … `Ctrl+9` *(o `Ctrl+Alt+Shift+1..9`)* | Nativo del layout |
-| Tab anterior / siguiente | `Ctrl+Alt+[` / `Ctrl+Alt+]` | Reemplaza `cmd-shift-[` / `]` |
-| Agente / card anterior / siguiente | `Ctrl+Shift+[` / `Ctrl+Shift+]` | Reemplaza `cmd-[` / `]` |
-| Space anterior / siguiente | `Ctrl+Alt+Shift+[` / `Ctrl+Alt+Shift+]` | Reemplaza `cmd-alt-[` / `]` |
-| Ciclar tabs o superficies del panel | `Ctrl+Tab` / `Ctrl+Shift+Tab` | Funciona en terminal y en paneles |
-| Cerrar **pane** / cerrar **overlay** | `Ctrl+Alt+X` | También cierra `mod:pilot` |
-| Cerrar **tab** / cerrar **overlay** | `Ctrl+Alt+Shift+X` | Pide confirmación si hay un agente activo |
-
-### Triaje y control de la Inbox
-
-| Acción | Atajo Linux / Niri | Mnemotecnia |
-|---|---|---|
-| Mostrar / ocultar **Sidebar** | `Ctrl+Shift+B` | **B**ar (gana el fork sobre el toggle genérico) |
-| Enfocar **Sidebar** | `Ctrl+Alt+Shift+L` | **L**ista / Sidebar (deja libre `Ctrl+Shift+L` para `layout.switch`) |
-| **Filtrar** Inbox (estado, agente, máquina, texto) | `Ctrl+Alt+F` | **F**ilter |
-| **Settle** (archivar agente terminado) | `Ctrl+Alt+S` | **S**ettle |
-| **Undo** (deshacer settle/cierre dentro de 5 s) | `Ctrl+Alt+Z` | **Z** Undo (deja libre `Ctrl+Shift+Z` para `pane.zoom`) |
-| Siguiente agente **idle** | `Ctrl+Alt+.` | Punto = siguiente pendiente |
-| **Clean up** (liberar settled, shells idle, procesos) | `Ctrl+Alt+R` | **R**eclaim / clean up |
-| **Ajustes** del layout Inbox | `Ctrl+Alt+,` | Coma = Settings del layout |
-
-### Panel derecho (Files, Mentions, Chats, Review) y Pilot
-
-| Acción | Atajo Linux / Niri | Mnemotecnia |
-|---|---|---|
-| Abrir **Herdr Pilot** (skills, sesiones, Plannotator) | `Ctrl+Alt+K` | **K** command/pilot (en `global` y `layout:herdr-inbox`) |
-| Mostrar / ocultar **Panel derecho** | `Ctrl+Alt+B` | **B**ox / Panel derecho |
-| Abrir panel **Files** | `Ctrl+Alt+E` | **E**xplorer |
-| Abrir panel **Git Review** | `Ctrl+Alt+G` | **G**it review |
-| Abrir panel **Details** | `Ctrl+Alt+D` | **D**etails |
-| Menú de superficies *(dentro de Mentions/Chats/Files/Review)* | `Ctrl+Alt+T` o `Ctrl+Alt+C` | **T**ab / superficie |
-| Redimensionar sidebar o panel derecho | `Ctrl+Alt+H` / `Ctrl+Alt+L` | Vim `H` / `L` |
-| Navegar dentro de **Pilot** | `Tab` / `Shift+Tab` / `Esc` | Pestaña siguiente, anterior, volver |
-
-### Atajos globales de Herdr App preservados
-
-| Acción | Atajo |
+| Tecla tras `Alt+Space` | Acción |
 |---|---|
-| Paleta de comandos (`app.palette`) | `Ctrl+Shift+P` |
-| Cambiar de layout (`layout.switch`) | `Ctrl+Shift+L` |
-| Dividir panel derecha / abajo | `Ctrl+Shift+O` / `Ctrl+Shift+E` |
+| `k` | Abrir **Herdr Pilot** (skills, sesiones y Plannotator) |
+| `p` | **Picker** de workspaces y tabs |
+| `f` | **Filter** Inbox (estado, agente, máquina, texto) |
+| `h` | Volver a **Home** |
+| `l` | Enfocar **Sidebar** |
+| `.` | Saltar al siguiente agente **idle** |
+
+### Paneles laterales (Sidebar, Files, Review, Details, Mentions, Chats)
+
+| Tecla tras `Alt+Space` | Acción |
+|---|---|
+| `b` | Mostrar / ocultar **Sidebar** |
+| `o` | Mostrar / ocultar **Panel derecho** (última superficie) |
+| `e` | Abrir panel **Files** |
+| `g` | Abrir panel **Git Review** |
+| `d` | Abrir panel **Details** |
+| `t` | Abrir **menú de superficies** del panel derecho |
+
+### Triaje de Inbox y ajustes
+
+| Tecla tras `Alt+Space` | Acción |
+|---|---|
+| `s` | **Settle** (archivar agente terminado) |
+| `z` | **Undo** (deshacer settle/cierre dentro de 5 s) |
+| `r` | **Clean up** (liberar settled, shells idle y procesos) |
+| `,` | **Settings** del layout Inbox |
+
+### Tabs, Panes y Spaces
+
+| Tecla tras `Alt+Space` | Acción |
+|---|---|
+| `c` | **Nuevo tab** (o menú *New* en Home) |
+| `n` | **Nuevo espacio** |
+| `x` | **Cerrar pane** |
+| `q` | **Cerrar tab** (pide confirmación si hay agente activo) |
+| `[` / `]` | Space **anterior / siguiente** |
+| `1` … `9` | Ir a **Tab 1..9** |
+| `Esc` o `Alt+Space` | Cancelar sin ejecutar nada |
+
+---
+
+## 3. Atajos directos rápidos (máximo 2–3 teclas, cero acordes de 4 teclas)
+
+Para acciones de repetición continua donde un prefijo sería más lento, se mantienen solo los atajos directos cómodos:
+
+| Acción | Atajo directo |
+|---|---|
 | Mover foco entre panes | `Alt+H` / `Alt+J` / `Alt+K` / `Alt+L` |
 | Intercambiar panes | `Alt+Shift+H` / `J` / `K` / `L` |
+| Ir a Space 1..9 | `Ctrl+1` … `Ctrl+9` |
+| Ciclar tabs o superficies del panel | `Ctrl+Tab` / `Ctrl+Shift+Tab` |
+| Agente / card anterior / siguiente | `Ctrl+Shift+[` / `Ctrl+Shift+]` |
+| Toggle rápido de Sidebar | `Ctrl+Shift+B` |
+| Redimensionar sidebar o panel derecho | `Ctrl+Alt+H` / `Ctrl+Alt+L` |
+| Paleta de comandos (`app.palette`) | `Ctrl+Shift+P` |
+| Cambiar de layout (`layout.switch`) | `Ctrl+Shift+L` |
+| Dividir pane derecha / abajo | `Ctrl+Shift+O` / `Ctrl+Shift+E` |
 | Zoom de pane | `Ctrl+Shift+Z` |
 | Renombrar tab / space | `F2` / `Shift+F2` |
-| Zoom de ventana (aumentar / reducir / reset) | `Ctrl++` / `Ctrl+-` / `Ctrl+0` |
 | Copiar / pegar / buscar en terminal | `Ctrl+Shift+C` / `Ctrl+Shift+V` / `Ctrl+Shift+F` |
 | **Escape hatch** (reset a layout `main`) | `Ctrl+Alt+Shift+Escape` |
 
-> **Nota sobre Herdr CLI:** el prefijo `Ctrl+Space` pertenece al cliente de terminal `herdr` (CLI), no a **Herdr App**. En Herdr App no hay tecla prefijo; todos los atajos son directos.
+> **Nota sobre Herdr CLI:** el prefijo `Ctrl+Space` pertenece al cliente de terminal `herdr` (CLI), no a **Herdr App**. En Herdr App la tecla líder es **`Alt+Space`**.
 
 ---
 
-## 3. Cómo agregar o ajustar atajos propios sin perderlos
+## 4. Cómo personalizar `kaku-leader` o `keys.personal.json`
 
-No edites `~/.config/herdr-app/keys.json` a mano si quieres que tus cambios viajen a todas tus PCs y sobrevivan a actualizaciones de los mods:
-
-1. Edita [`config/keys.personal.json`](https://github.com/kaku-app/kaku-herdr/blob/main/config/keys.personal.json) en el repo `kaku-app/kaku-herdr`.
-2. `kaku-herdr-apply` fusiona `keys.personal.json` **después** de `herdr-inbox/scripts/update.sh`, por lo que tus claves explícitas siempre ganan sobre los defaults upstream.
-3. Antes de elegir un atajo nuevo, comprueba que Niri no lo use (solo evita `Mod`/`Super` y `Ctrl+Alt+Delete`) y corre `make check` en `kaku-herdr`.
+- Para añadir o reasignar letras dentro de `Alt+Space`, edita [`mods/kaku-leader/main.js`](https://github.com/kaku-app/kaku-herdr/blob/main/mods/kaku-leader/main.js) en `kaku-app/kaku-herdr`.
+- Para añadir o retirar (`null`) atajos directos en `keys.json`, edita [`config/keys.personal.json`](https://github.com/kaku-app/kaku-herdr/blob/main/config/keys.personal.json).
 
 > **Cómo comprobar que funcionó**
 >
-> Verifica que el archivo vivo en Herdr App tiene tus atajos armonizados y cero errores de parseo:
+> Verifica que `kaku-leader` pasa `herdr-app check` y que `Alt+Space` está enlazado sin errores:
 >
 > ```bash
-> ls -l ~/.config/herdr-app/keys.json ~/.config/herdr-app/keys.error 2>&1
+> kaku-herdr-apply --check
 > jq '{
->   pilot: .["layout:herdr-inbox"]["ctrl-alt-k"],
->   sidebar: .["layout:herdr-inbox"]["ctrl-shift-b"],
->   panel: .["layout:herdr-inbox"]["ctrl-alt-b"],
->   filter: .["layout:herdr-inbox"]["ctrl-alt-f"],
->   picker: .["layout:herdr-inbox"]["ctrl-alt-p"],
->   pilot_close: .["mod:pilot"]["ctrl-alt-x"]
+>   global_leader: .global["alt-space"],
+>   inbox_leader: .["layout:herdr-inbox"]["alt-space"],
+>   sidebar: .["layout:herdr-inbox"]["ctrl-shift-b"]
 > }' ~/.config/herdr-app/keys.json
 > ```
 >
-> Debe mostrar las 6 acciones asignadas, `keys.json` apuntando a `~/.local/share/kaku-herdr/keys.json` y ningún archivo `keys.error`. Luego pruébalo en vivo dentro de Herdr App: `Ctrl+Alt+K` debe abrir Pilot sin que Niri cambie de monitor.
+> Debe mostrar **7 mods `ok`** (`kaku-leader` incluido) y `mod.open:kaku-leader` en `alt-space`. Con Herdr App enfocada en Niri, pulsa **`Alt+Space`** → aparece la barra *Which-Key* al pie; pulsa **`k`** → se abre Pilot sin tocar Niri; pulsa **`Esc`** → se cierra limpio.
 
 ---
 
