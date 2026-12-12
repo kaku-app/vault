@@ -20,6 +20,7 @@ Al terminar de leerla sabrás:
 > - [[Arquitectura e instalación de kaku-herdr en Arch Linux]]
 > - **Keybindings de kaku-herdr armonizados con Niri** *(estás aquí)*
 > - [[Guía del día a día con kaku-herdr y Herdr App]]
+> - [[Enviar comandos a agentes en Herdr App desde bots externos con hc]]
 > - [[Cómo adaptar los forks de kaku-herdr a Linux y Niri]]
 
 ---
@@ -150,4 +151,5 @@ Para acciones de repetición continua donde un prefijo sería más lento, se man
 > - [[Arquitectura e instalación de kaku-herdr en Arch Linux]]
 > - **Keybindings de kaku-herdr armonizados con Niri** *(estás aquí)*
 > - [[Guía del día a día con kaku-herdr y Herdr App]]
+> - [[Enviar comandos a agentes en Herdr App desde bots externos con hc]]
 > - [[Cómo adaptar los forks de kaku-herdr a Linux y Niri]]

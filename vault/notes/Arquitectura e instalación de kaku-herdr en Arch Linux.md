@@ -20,6 +20,7 @@ Al terminar vas a obtener:
 > - **Arquitectura e instalación de kaku-herdr en Arch Linux** *(estás aquí)*
 > - [[Keybindings de kaku-herdr armonizados con Niri]]
 > - [[Guía del día a día con kaku-herdr y Herdr App]]
+> - [[Enviar comandos a agentes en Herdr App desde bots externos con hc]]
 > - [[Cómo adaptar los forks de kaku-herdr a Linux y Niri]]
 
 ---
@@ -58,7 +59,7 @@ CAPA 2 · Distribución inmutable (Arch Linux / pacman)
     [omarchy-personal] ──► sudo pacman -Syu
         │  instala en /usr/*
         ▼
-    /usr/bin/kaku-herdr-apply
+    /usr/bin/kaku-herdr-apply, /usr/bin/kaku-herdr-bot
     /usr/share/kaku-herdr/{version, mods.lock.json, config/, mods/kaku-leader/, shims/, src/}
     /usr/lib/systemd/user/kaku-herdr-{sync.service, bootstrap.{path,service}}
     /usr/share/libalpm/hooks/95-kaku-herdr-activate.hook
@@ -126,7 +127,7 @@ No necesitas correr `kaku-herdr-apply` a mano en el uso diario, pero siempre est
 > ```
 >
 > Señales esperadas:
-> - `kaku-herdr 0.3.3-1` (o superior) instalado por `pacman`.
+> - `kaku-herdr 0.4.0-1` (o superior) instalado por `pacman`.
 > - `Verificación ok` con los **7 mods** en verde (`kaku-leader`, `mentions`, `chats`, `pilot`, `t3-tabs`, `t3-inbox`, `t3-chrome`).
 > - Layout activo: `herdr-inbox`.
 > - `keys.json` enlazado a `~/.local/share/kaku-herdr/keys.json` y `hc` enlazado a `/usr/share/kaku-herdr/src/herdr-chats/bin/hc`.
@@ -146,4 +147,5 @@ No necesitas correr `kaku-herdr-apply` a mano en el uso diario, pero siempre est
 > - **Arquitectura e instalación de kaku-herdr en Arch Linux** *(estás aquí)*
 > - [[Keybindings de kaku-herdr armonizados con Niri]]
 > - [[Guía del día a día con kaku-herdr y Herdr App]]
+> - [[Enviar comandos a agentes en Herdr App desde bots externos con hc]]
 > - [[Cómo adaptar los forks de kaku-herdr a Linux y Niri]]
