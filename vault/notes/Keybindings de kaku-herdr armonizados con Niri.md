@@ -32,7 +32,9 @@ Por otro lado:
 - **`Ctrl+B`** está libre en Niri, pero choca dentro de los programas que corres en la terminal: en **Neovim/Vim** es *Page Up*, en **Bash/Fish/Readline** retrocede el cursor, en **tmux** es el prefijo y en **Zed** abre el dock derecho.
 - **`Alt+Space`** tiene **0 colisiones** en Niri (todos los lanzadores de Niri/Clavis usan `Mod+Space`), **0 colisiones** en terminales/editores y permite erradicar todos los acordes incómodos de 4 teclas (`Ctrl+Alt+Shift+*`).
 
-Al pulsar **`Alt+Space`**, `kaku-herdr` abre el overlay nativo **`kaku-leader`** al pie de Herdr App (una barra *Which-Key* ligera que muestra las teclas disponibles): pulsas **1 sola tecla** (o haces click en la etiqueta), se ejecuta el comando y la barra desaparece al instante (`Esc` o `Alt+Space` cancelan).
+Al pulsar **`Alt+Space`**, `kaku-herdr` abre el overlay nativo **`kaku-leader`** al pie de Herdr App (una barra *Which-Key* de 4 columnas con estado vivo de agentes, barra interactiva de `Tabs 1..9` y `Spaces [ ]`): pulsas **1 sola tecla** (o haces click en la fila), se ejecuta el comando y la barra desaparece al instante (`Esc` o `Alt+Space` cancelan).
+
+![Overlay Which-Key kaku-leader abierto con Alt+Space](/attachments/picture/kaku-leader-overlay.png)
 
 ### Regla de tres capas (cero colisiones)
 
@@ -50,10 +52,11 @@ Al pulsar **`Alt+Space`**, `kaku-herdr` abre el overlay nativo **`kaku-leader`**
 |---|---|
 | `k` | Abrir **Herdr Pilot** (skills, sesiones y Plannotator) |
 | `p` | **Picker** de workspaces y tabs |
+| `/` | **Paleta de comandos** (`app.palette`) |
 | `f` | **Filter** Inbox (estado, agente, máquina, texto) |
 | `h` | Volver a **Home** |
 | `l` | Enfocar **Sidebar** |
-| `.` | Saltar al siguiente agente **idle** |
+| `.` | Saltar al siguiente agente **idle** (con punto vivo si hay agentes esperando o listos) |
 
 ### Paneles laterales (Sidebar, Files, Review, Details, Mentions, Chats)
 
@@ -66,25 +69,32 @@ Al pulsar **`Alt+Space`**, `kaku-herdr` abre el overlay nativo **`kaku-leader`**
 | `d` | Abrir panel **Details** |
 | `t` | Abrir **menú de superficies** del panel derecho |
 
-### Triaje de Inbox y ajustes
+### Inbox y aplicación
 
 | Tecla tras `Alt+Space` | Acción |
 |---|---|
 | `s` | **Settle** (archivar agente terminado) |
 | `z` | **Undo** (deshacer settle/cierre dentro de 5 s) |
 | `r` | **Clean up** (liberar settled, shells idle y procesos) |
-| `,` | **Settings** del layout Inbox |
+| `,` | **Ajustes Inbox** (comportamiento del layout) |
+| `a` | **Ajustes Herdr** (`app.settings`) |
+| `?` | **Todos los atajos** (abre el buscador vivo `app.help` con todos los keybindings de `keys.json`) |
 
-### Tabs, Panes y Spaces
+![Buscador nativo de todos los atajos abierto con Alt+Space y ?](/attachments/picture/kaku-herdr-keybinds-help.png)
+
+### Panes, Tabs y Spaces
 
 | Tecla tras `Alt+Space` | Acción |
 |---|---|
-| `c` | **Nuevo tab** (o menú *New* en Home) |
-| `n` | **Nuevo espacio** |
+| `v` (o `\|`) | **Split derecha** (`pane.split` right) |
+| `-` | **Split abajo** (`pane.split` down) |
+| `m` | **Maximizar / restaurar pane** (`pane.zoom`) |
 | `x` | **Cerrar pane** |
+| `c` | **Nuevo tab** (o menú *New* en Home) |
 | `q` | **Cerrar tab** (pide confirmación si hay agente activo) |
-| `[` / `]` | Space **anterior / siguiente** |
-| `1` … `9` | Ir a **Tab 1..9** |
+| `n` | **Nuevo espacio** |
+| `[` / `]` | Space **anterior / siguiente** (también clickeables en el footer) |
+| `1` … `9` | Ir a **Tab 1..9** (también clickeables en el footer) |
 | `Esc` o `Alt+Space` | Cancelar sin ejecutar nada |
 
 ---

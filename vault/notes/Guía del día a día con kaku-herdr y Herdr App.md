@@ -7,7 +7,9 @@ toc: true
 lang: en_US
 ---
 
-Esta guía es un **recorrido práctico de cero a productivo** para usar **Herdr App** con [**kaku-herdr**](https://github.com/kaku-app/kaku-herdr) en **Arch Linux + Niri**. Todas las acciones usan la tecla líder única **`Alt+Space`** (`kaku-leader`, barra *Which-Key* de 1 tecla, cero acordes de 4 teclas — ver [[Keybindings de kaku-herdr armonizados con Niri]]).
+Esta guía es un **recorrido práctico de cero a productivo** para usar **Herdr App** con [**kaku-herdr**](https://github.com/kaku-app/kaku-herdr) en **Arch Linux + Niri**. Todas las acciones usan la tecla líder única **`Alt+Space`** (`kaku-leader`, barra *Which-Key* de 1 tecla con **`Alt+Space` → `?`** para consultar todos los atajos vivos, cero acordes de 4 teclas — ver [[Keybindings de kaku-herdr armonizados con Niri]]).
+
+![Vista completa de Herdr App con la sidebar Inbox y kaku-leader abierto al pie](/attachments/picture/kaku-leader-workspace.png)
 
 Al recorrer estos 7 flujos sabrás cómo:
 
@@ -162,13 +164,13 @@ hc get t1                 # detalle completo de un terminal
 
 > **Cómo comprobar que funcionó**
 >
-> Al correr `kaku-herdr-apply --check`, los 6 mods reportan `ok` y no existe ningún archivo `keys.error` ni `layout.error` en `~/.config/herdr-app/`.
+> Al correr `kaku-herdr-apply --check`, los **7 mods** (`kaku-leader` incluido) reportan `ok` y no existe ningún archivo `keys.error` ni `layout.error` en `~/.config/herdr-app/`.
 
 ---
 
 ## ¿Qué funciona hoy en Linux y qué sigue en hoja de ruta?
 
-- **Funciona hoy al 100%:** todos los mods y verificaciones `herdr-app check`, Inbox/Lists/filtros/settle/snooze/pin, Files (leer, buscar, copiar ruta, insertar, arrastrar), Mentions (listar, abrir en editor de terminal, copiar), Chats (`hc` shim + hilos), Pilot (skills, sesiones, copiar respuesta vía shim `pbcopy`, notificaciones vía shim `osascript`), Plannotator completo y todos los atajos `Ctrl+Alt+*` armonizados con Niri.
+- **Funciona hoy al 100%:** todos los mods y verificaciones `herdr-app check`, `kaku-leader` (`Alt+Space` + `?` para todos los atajos), Inbox/Lists/filtros/settle/snooze/pin, Files (leer, buscar, copiar ruta, insertar, arrastrar), Mentions (listar, abrir en editor de terminal, copiar), Chats (`hc` shim + hilos), Pilot (skills, sesiones, copiar respuesta vía shim `pbcopy`, notificaciones vía shim `osascript`), Plannotator completo y todos los atajos armonizados con Niri.
 - **Pendiente de portar en nuestras ramas `personal` (macOS-only por ahora):** *Open in* / *Reveal in Finder* en Files/Details (`open -Ra`/`-R`), *Open URL* / previews con `sips` / reproducción de audio JXA en Mentions. El plan técnico exacto para portar cada uno está en [[Cómo adaptar los forks de kaku-herdr a Linux y Niri]].
 
 ---
