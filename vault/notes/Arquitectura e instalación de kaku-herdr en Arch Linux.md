@@ -59,16 +59,16 @@ CAPA 2 · Distribución inmutable (Arch Linux / pacman)
         │  instala en /usr/*
         ▼
     /usr/bin/kaku-herdr-apply
-    /usr/share/kaku-herdr/{version, mods.lock.json, config/, shims/, src/}
-    /usr/lib/systemd/user/kaku-herdr-{sync,bootstrap}.{path,service}
+    /usr/share/kaku-herdr/{version, mods.lock.json, config/, mods/kaku-leader/, shims/, src/}
+    /usr/lib/systemd/user/kaku-herdr-{sync.service, bootstrap.{path,service}}
     /usr/share/libalpm/hooks/95-kaku-herdr-activate.hook
         │
-        ▼  100% automático (bootstrap al 1er arranque + PathChanged en upgrades)
+        ▼  100% automático (PostTransaction ALPM + bootstrap al 1er arranque + --if-needed al login)
 CAPA 3 · Sesión de usuario ($HOME)
 ├── ~/.config/herdr-app/
 │   ├── layouts/herdr-inbox.json        (layout activo)
 │   ├── mods/t3-*, chats                (copias reales vía rsync para SVGs)
-│   ├── mods/mentions, pilot            (symlinks a /usr/share/kaku-herdr/src/)
+│   ├── mods/kaku-leader, mentions, pilot (symlinks a /usr/share/kaku-herdr/)
 │   └── keys.json ──► ~/.local/share/kaku-herdr/keys.json (symlink blindado)
 └── ~/.local/bin/
     ├── hc ─────────► /usr/share/kaku-herdr/src/herdr-chats/bin/hc (shim sobre /usr/bin/hc)
@@ -79,9 +79,10 @@ CAPA 3 · Sesión de usuario ($HOME)
 ### Por qué cada pieza está diseñada así
 
 - **Convención de 2 ramas en los 4 forks (`upstream` y `personal`):** `upstream` sigue intacta a `iurysza/*` (`main`), y `personal` (rama por defecto) suma nuestras adaptaciones a Linux y Niri. `kaku-herdr` pinnea commits exactos en [`mods.lock.json`](https://github.com/kaku-app/kaku-herdr/blob/main/mods.lock.json) para que nada cambie sin tu aprobación.
-- **Disparo 100% automático con hook ALPM + `systemd --user`:** el paquete instala dos watchers ligeros y un hook de `pacman` (`95-kaku-herdr-activate.hook`) que los enciende al instante sin bloquear `pacman`:
-  1. **`kaku-herdr-bootstrap.path`**: vigila `~/.config/herdr-app/shared.json`. En una PC nueva, apenas abres Herdr App por primera vez (o al instante si ya la habías abierto), aplica todo automáticamente, crea `~/.local/share/kaku-herdr/state.json` y se apaga solo (cero bucles, cero comandos manuales).
-  2. **`kaku-herdr-sync.path`**: vigila `/usr/share/kaku-herdr/version` (`PathChanged=`). Cada vez que `pacman -Syu` instala una versión nueva, resincroniza tu sesión solo.
+- **Disparo 100% automático y sin condición de carrera (hook ALPM `PostTransaction` + `systemd --user`):**
+  1. **`95-kaku-herdr-activate.hook` (`PostTransaction`)**: se ejecuta cuando `pacman` ya terminó de desempaquetar el 100% de los archivos (nunca a mitad de una transacción). Enciende el bootstrap para usuarios nuevos y lanza `kaku-herdr-sync.service` sin bloquear `pacman`.
+  2. **`kaku-herdr-bootstrap.path`**: vigila `~/.config/herdr-app/shared.json`. En una PC nueva, apenas abres Herdr App por primera vez (o al instante si ya la habías abierto), aplica todo automáticamente, crea `~/.local/share/kaku-herdr/state.json` y se detiene solo (cero bucles, cero comandos manuales).
+  3. **`kaku-herdr-sync.service` (`--if-needed`)**: habilitado en `default.target.wants` para cubrir cualquier `pacman -Syu` corrido fuera de sesión; si la versión ya coincide con `state.json`, sale al instante sin hacer nada.
   Así tu repo de dotfiles (Chezmoi) únicamente declara `"kaku-herdr"` en su lista de paquetes y nunca necesita scripts ni bloques en shells.
 - **Sin colisión con `herdr-core` ni con tus shells:** `herdr-core` es dueño de `/usr/bin/hc`. El shim de `herdr-chats` (que registra mensajes `hc send` y `hc put`) se enlaza en `~/.local/bin/hc` —carpeta que ya va antes de `/usr/bin` en `PATH`— y encuentra `log-hc.mjs` junto al archivo real vía `readlink`. Resultado: cero ediciones a `.bashrc`, `.zshrc` o `config.fish`.
 - **Symlink blindado para `keys.json`:** el script upstream `omarchy-refresh-herdr-app` respeta cualquier `keys.json` gestionado por symlink (`Preserving symlink-managed Herdr keys`). Al mantener el archivo real en `~/.local/share/kaku-herdr/keys.json` y enlazar `~/.config/herdr-app/keys.json`, tus atajos sobreviven a migraciones de Omarchy.
@@ -119,16 +120,14 @@ No necesitas correr `kaku-herdr-apply` a mano en el uso diario, pero siempre est
 >
 > ```bash
 > pacman -Q kaku-herdr
-> systemctl --user is-active kaku-herdr-sync.path
 > kaku-herdr-apply --check
 > jq -r '.layout' ~/.config/herdr-app/shared.json
 > ls -l ~/.config/herdr-app/keys.json ~/.local/bin/hc
 > ```
 >
 > Señales esperadas:
-> - `kaku-herdr 0.2.1-1` (o superior) instalado por `pacman`.
-> - `active` para `kaku-herdr-sync.path`.
-> - `Verificación ok` con los 6 mods en verde (`mentions`, `chats`, `pilot`, `t3-tabs`, `t3-inbox`, `t3-chrome`).
+> - `kaku-herdr 0.3.1-1` (o superior) instalado por `pacman`.
+> - `Verificación ok` con los **7 mods** en verde (`kaku-leader`, `mentions`, `chats`, `pilot`, `t3-tabs`, `t3-inbox`, `t3-chrome`).
 > - Layout activo: `herdr-inbox`.
 > - `keys.json` enlazado a `~/.local/share/kaku-herdr/keys.json` y `hc` enlazado a `/usr/share/kaku-herdr/src/herdr-chats/bin/hc`.
 
