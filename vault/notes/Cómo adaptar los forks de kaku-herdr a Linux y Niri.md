@@ -20,6 +20,7 @@ Al seguir esta guía vas a saber:
 > - [[Arquitectura e instalación de kaku-herdr en Arch Linux]]
 > - [[Keybindings de kaku-herdr armonizados con Niri]]
 > - [[Guía del día a día con kaku-herdr y Herdr App]]
+> - [[Enviar comandos a agentes en Herdr App desde bots externos con hc]]
 > - **Cómo adaptar los forks de kaku-herdr a Linux y Niri** *(estás aquí)*
 
 ---
@@ -205,4 +206,5 @@ git -C /ruta/a/herdr-<mod> rev-parse HEAD   # copiar el SHA completo de 40 carac
 > - [[Arquitectura e instalación de kaku-herdr en Arch Linux]]
 > - [[Keybindings de kaku-herdr armonizados con Niri]]
 > - [[Guía del día a día con kaku-herdr y Herdr App]]
+> - [[Enviar comandos a agentes en Herdr App desde bots externos con hc]]
 > - **Cómo adaptar los forks de kaku-herdr a Linux y Niri** *(estás aquí)*

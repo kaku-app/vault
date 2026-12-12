@@ -24,6 +24,7 @@ Al recorrer estos 7 flujos sabrás cómo:
 > - [[Arquitectura e instalación de kaku-herdr en Arch Linux]]
 > - [[Keybindings de kaku-herdr armonizados con Niri]]
 > - **Guía del día a día con kaku-herdr y Herdr App** *(estás aquí)*
+> - [[Enviar comandos a agentes en Herdr App desde bots externos con hc]]
 > - [[Cómo adaptar los forks de kaku-herdr a Linux y Niri]]
 
 ---
@@ -179,4 +180,5 @@ hc get t1                 # detalle completo de un terminal
 > - [[Arquitectura e instalación de kaku-herdr en Arch Linux]]
 > - [[Keybindings de kaku-herdr armonizados con Niri]]
 > - **Guía del día a día con kaku-herdr y Herdr App** *(estás aquí)*
+> - [[Enviar comandos a agentes en Herdr App desde bots externos con hc]]
 > - [[Cómo adaptar los forks de kaku-herdr a Linux y Niri]]
