@@ -19,7 +19,7 @@
     }
   },
   "devDependencies": {
-    "miniflare": "5.20261006.0-alpha",
+    "miniflare": "5.20261217.1",
     "wrangler": "^4.148.0"
   },
   "engines": {
